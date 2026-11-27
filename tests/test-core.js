@@ -89,3 +89,18 @@ assert.strictEqual(c3.pasif.v, 43);
 assert.strictEqual(c3.extras.find(e => /pasif/i.test(e.label)).v, 1000);
 assert.strictEqual(r.ranked.find(x => x.banka === 'Aktif Bank').pasif.v, 37);
 console.log('2. sayfa testi geçti');
+
+// Gün sayısına göre hesap
+r = C.computeAll(10000, s1, null, 45);
+const cc = r.ranked.find(x => x.banka === 'ColendiBank');
+assert(Math.abs(cc.total - cc.daily * 45) < 1e-9);
+assert.strictEqual(cc.shortWelcome, false);               // sınırsız
+r = C.computeAll(10000, s1, null, 90);
+assert.strictEqual(C.sortItems(r.ranked, 'daily')[0].banka, 'ColendiBank');
+const csv4 = csv.replace('Akbank\nSerbest Plus\n(sınırsız)', 'Akbank\nSerbest Plus\n(45 gün)');
+r = C.computeAll(25000, C.buildSheet(C.parseCSV(csv4)), null, 90);
+const ak = r.ranked.find(x => x.banka === 'Akbank');
+assert.strictEqual(ak.sureDays, 45); assert.strictEqual(ak.shortWelcome, true);
+r = C.computeAll(25000, C.buildSheet(C.parseCSV(csv4)), null, 30);
+assert.strictEqual(r.ranked.find(x => x.banka === 'Akbank').shortWelcome, false);
+console.log('Gün sayısı testi geçti');

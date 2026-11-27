@@ -18,6 +18,7 @@
   var cfg = lsGet('mevduat.cfg', DEFAULTS);
   state.amount = lsGet('mevduat.amount', 100000);
   state.sort = lsGet('mevduat.sort', 'daily');
+  state.days = lsGet('mevduat.days', 30);
 
   /* ---------- Veri çekme ---------- */
   function sel(ref) { return /^\d+$/.test(ref) ? 'gid=' + ref : 'sheet=' + encodeURIComponent(ref); }
@@ -118,17 +119,17 @@
     nb.textContent = state.notice.join(' ');
 
     var when = state.ts ? new Date(state.ts).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-    $('status').textContent = (state.loadingErr ? 'Çevrimdışı/yenilenemedi (kayıtlı veri) · ' : 'Güncel · ') + when + ' · ' + nf0.format(amt) + ' TL';
+    $('status').textContent = (state.loadingErr ? 'Çevrimdışı/yenilenemedi (kayıtlı veri) · ' : 'Güncel · ') + when + ' · ' + nf0.format(amt) + ' TL · ' + nf0.format(state.days > 0 ? state.days : 30) + ' gün';
 
     if (!amt || amt <= 0) { list.innerHTML = ''; $('unavailWrap').hidden = true; return; }
 
-    var res = C.computeAll(amt, s1, s2);
+    var days = state.days > 0 ? state.days : 30;
+    var res = C.computeAll(amt, s1, s2, days);
     var ranked = C.sortItems(res.ranked, state.sort);
-    var best = ranked.length ? ranked[0].daily : 0;
+    var best = ranked.length ? ranked[0].total : 0;
 
     list.innerHTML = ranked.map(function (x, i) {
-      var diff = i === 0 ? '' : '<small>' + nf2.format(x.daily - best) + ' TL</small>';
-      var pb = (x.extras || []).find(function (e) { return /pasif/i.test(e.label); });
+            var pb = (x.extras || []).find(function (e) { return /pasif/i.test(e.label); });
       var pasif = x.pasif
         ? '<div class="rate"><span>Brüt faiz / pasif bakiye</span><b>%' + nf2.format(x.pasif.v) + '</b>' + modeTag(x.pasif) +
           (pb ? '<span class="pb">pasif bakiye: ' + nf0.format(pb.v) + ' TL</span>' : '') + '</div>'
@@ -139,11 +140,12 @@
       return '<li class="item' + (i === 0 ? ' top1' : '') + '">' +
         '<div class="rank">' + (i + 1) + '</div>' +
         '<div class="name">' + esc(x.banka) + '</div>' +
-        '<div class="gain"><b>' + nf2.format(x.daily) + ' TL</b><small>günlük net</small></div>' +
-        '<div class="sub">' + esc(x.hesap) + (x.sure ? ' · hoş geldin: ' + esc(x.sure) : '') + '</div>' +
+        '<div class="gain"><b>' + nf2.format(x.total) + ' TL</b><small>' + nf0.format(days) + ' günde net</small></div>' +
+        '<div class="sub">' + esc(x.hesap) + (x.sure ? ' · hoş geldin: ' + esc(x.sure) : '') +
+          (x.shortWelcome ? ' <span class="tag warn">hoş geldin faizi ' + x.sureDays + ' gün; sonrası için oran farklı olabilir</span>' : '') + '</div>' +
         '<div class="rates"><div class="rate"><span>Gerçek brüt faiz</span><b>%' + nf2.format(x.gross.v) + '</b>' + modeTag(x.gross) + '</div>' + pasif + '</div>' +
-        '<div class="more">30 gün: <b>' + nf0.format(x.monthly) + ' TL</b> · 1 yıl (basit): <b>' + nf0.format(x.yearly) + ' TL</b>' +
-        (i > 0 ? ' · 1.’den ' + nf2.format(x.daily - best) + ' TL/gün' : '') + '</div>' + ex +
+        '<div class="more">Günlük: <b>' + nf2.format(x.daily) + ' TL</b> · 1 yıl (basit): <b>' + nf0.format(x.yearly) + ' TL</b>' +
+        (i > 0 ? ' · 1.’den ' + nf2.format(x.total - best) + ' TL' : '') + '</div>' + ex +
         '</li>';
     }).join('');
 
@@ -163,6 +165,20 @@
   }
   input.addEventListener('input', function () { fmtInput(); render(); });
   input.value = nf0.format(state.amount);
+
+  var dInput = $('days');
+  function syncDays() { document.querySelectorAll('[data-days]').forEach(function (b) { b.classList.toggle('on', +b.dataset.days === state.days); }); }
+  dInput.value = state.days;
+  dInput.addEventListener('input', function () {
+    var d = dInput.value.replace(/\D/g, '').slice(0, 4);
+    state.days = d ? Math.min(parseInt(d, 10), 3650) : 0;
+    dInput.value = d ? String(state.days) : '';
+    lsSet('mevduat.days', state.days); syncDays(); render();
+  });
+  document.querySelectorAll('[data-days]').forEach(function (b) {
+    b.addEventListener('click', function () { state.days = +b.dataset.days; dInput.value = state.days; lsSet('mevduat.days', state.days); syncDays(); render(); });
+  });
+  syncDays();
 
   document.querySelectorAll('[data-sort]').forEach(function (b) {
     b.addEventListener('click', function () {

@@ -27,9 +27,21 @@
   <section class="card amount">
     <label for="amount">Yatırılacak tutar (TL)</label>
     <input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="100.000">
+    <label for="days" class="dayslabel">Kaç gün (vade)</label>
+    <div class="daysrow">
+      <input id="days" type="text" inputmode="numeric" autocomplete="off" placeholder="30">
+      <div class="quick" role="group" aria-label="Hazır gün seçenekleri">
+        <button data-days="1" class="chip">1</button>
+        <button data-days="7" class="chip">7</button>
+        <button data-days="30" class="chip">30</button>
+        <button data-days="90" class="chip">90</button>
+        <button data-days="180" class="chip">180</button>
+        <button data-days="365" class="chip">365</button>
+      </div>
+    </div>
     <div class="sort" role="group" aria-label="Sıralama">
       <span>Sırala:</span>
-      <button data-sort="daily" class="chip on">Günlük net kazanç</button>
+      <button data-sort="daily" class="chip on">Net kazanç</button>
       <button data-sort="gross" class="chip">Gerçek brüt faiz</button>
       <button data-sort="pasif" class="chip">Brüt faiz (pasif)</button>
     </div>
@@ -45,7 +57,7 @@
     <ul id="unavail"></ul>
   </details>
 
-  <p class="foot">Kaynak: herkese açık Google Sheets tablosu. Net kazanç = tutar × gerçek brüt faiz ÷ 365 × (1 − stopaj). Tablo kademeleri arasındaki tutarlar için değerler doğrusal tahmin edilir. Bilgilendirme amaçlıdır, yatırım tavsiyesi değildir.</p>
+  <p class="foot">Kaynak: herkese açık Google Sheets tablosu. Net kazanç = tutar × gerçek brüt faiz ÷ 365 × gün × (1 − stopaj) (basit faiz, bileşik değil). Tablo kademeleri arasındaki tutarlar için değerler doğrusal tahmin edilir. Bilgilendirme amaçlıdır, yatırım tavsiyesi değildir.</p>
 </main>
 
 <dialog id="settings">

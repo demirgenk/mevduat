@@ -163,7 +163,8 @@
   }
 
   /* ---------- Ana hesap ---------- */
-  function computeAll(amount, s1, s2) {
+  function computeAll(amount, s1, s2, days) {
+    days = days > 0 ? days : 30;
     var grossS = series(s1, [
       function (l) { return l.indexOf('gerçek') >= 0 && l.indexOf('brüt') >= 0; },
       function (l) { return l.indexOf('brüt') >= 0; }
@@ -210,8 +211,12 @@
       var item = { banka: b.banka, hesap: b.hesap, sure: b.sure, key: b.key, gross: g, pasif: p, extras: extras, netRatio: ratio, daily: null };
       if (g) {
         item.daily = amount * g.v / 100 / 365 * ratio;
-        item.monthly = item.daily * 30;
+        item.total = item.daily * days;
+        item.days = days;
         item.yearly = item.daily * 365;
+        var dm = /(\d+)/.exec(b.sure || '');
+        item.sureDays = dm ? parseInt(dm[1], 10) : Infinity;
+        item.shortWelcome = item.sureDays < days;
       }
       return item;
     });
@@ -226,8 +231,8 @@
   function sortItems(list, by) {
     var f = by === 'gross' ? function (x) { return x.gross.v; }
           : by === 'pasif' ? function (x) { return x.pasif ? x.pasif.v : -Infinity; }
-          : function (x) { return x.daily; };
-    return list.slice().sort(function (a, b) { return f(b) - f(a) || b.daily - a.daily; });
+          : function (x) { return x.total; };
+    return list.slice().sort(function (a, b) { return f(b) - f(a) || b.total - a.total; });
   }
 
   return { parseCSV: parseCSV, parseNum: parseNum, parseBankHeader: parseBankHeader, buildSheet: buildSheet, interp: interp, computeAll: computeAll, sortItems: sortItems };
