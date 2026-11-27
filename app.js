@@ -131,9 +131,9 @@
     list.innerHTML = ranked.map(function (x, i) {
             var pb = (x.extras || []).find(function (e) { return /pasif/i.test(e.label); });
       var pasif = x.pasif
-        ? '<div class="rate"><span>Brüt faiz / pasif bakiye</span><b>%' + nf2.format(x.pasif.v) + '</b>' + modeTag(x.pasif) +
+        ? '<div class="rate"><span>Brüt faiz · pasif bakiye</span><b>%' + nf2.format(x.pasif.v) + '</b>' + modeTag(x.pasif) +
           (pb ? '<span class="pb">pasif bakiye: ' + nf0.format(pb.v) + ' TL</span>' : '') + '</div>'
-        : '<div class="rate na"><span>Brüt faiz / pasif bakiye</span><b>' + (res.hasPasif ? 'veri yok' : '—') + '</b></div>';
+        : '<div class="rate na"><span>Brüt faiz · pasif bakiye</span><b>' + (res.hasPasif ? 'veri yok' : '—') + '</b></div>';
       var extras = (x.extras || []).filter(function (e) { return e !== pb && (!x.pasif || Math.abs(e.v - x.pasif.v) > 1e-9); });
       var ex = extras.length ? '<div class="more"><details><summary>2. sayfa detayı</summary>' +
         extras.map(function (e) { return esc(e.label) + ': <b>' + nf2.format(e.v) + '</b>'; }).join('<br>') + '</details></div>' : '';
@@ -144,8 +144,8 @@
         '<div class="sub">' + esc(x.hesap) + (x.sure ? ' · hoş geldin: ' + esc(x.sure) : '') +
           (x.shortWelcome ? ' <span class="tag warn">hoş geldin faizi ' + x.sureDays + ' gün; sonrası için oran farklı olabilir</span>' : '') + '</div>' +
         '<div class="rates"><div class="rate"><span>Gerçek brüt faiz</span><b>%' + nf2.format(x.gross.v) + '</b>' + modeTag(x.gross) + '</div>' + pasif + '</div>' +
-        '<div class="more">Günlük: <b>' + nf2.format(x.daily) + ' TL</b> · 1 yıl (basit): <b>' + nf0.format(x.yearly) + ' TL</b>' +
-        (i > 0 ? ' · 1.’den ' + nf2.format(x.total - best) + ' TL' : '') + '</div>' + ex +
+        '<div class="more meta"><span>Günlük: <b>' + nf2.format(x.daily) + ' TL</b></span><span>1 yıl (basit): <b>' + nf0.format(x.yearly) + ' TL</b></span>' +
+        (i > 0 ? '<span>1. sıraya göre: <b>−' + nf0.format(best - x.total) + ' TL</b></span>' : '') + '</div>' + ex +
         '</li>';
     }).join('');
 

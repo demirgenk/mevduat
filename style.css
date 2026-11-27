@@ -63,3 +63,14 @@ dialog input{width:100%;margin-top:4px;padding:10px;border:1px solid var(--line)
 .quick{display:flex;gap:6px;flex-wrap:wrap}
 .tag.warn{background:#fff0cf;color:#7a5200;white-space:normal}
 @media (prefers-color-scheme:dark){.tag.warn{background:#3a3018;color:#f5deb0}}
+
+/* mobil taşma düzeltmeleri */
+.sort{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sort>span{grid-column:1/-1}
+.sort .chip{white-space:nowrap;padding:8px 2px;font-size:12.5px;text-align:center;min-width:0}
+.daysrow{flex-wrap:wrap}
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;flex:1 1 100%}
+.quick .chip{padding:8px 0;text-align:center}
+.meta{display:flex;flex-wrap:wrap;gap:2px 14px}
+.meta span{white-space:nowrap}
+.rate span{white-space:nowrap}
