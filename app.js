@@ -2,7 +2,7 @@
   'use strict';
   var C = window.MevduatCore;
   var SHEET_ID = '1Ds6yJIsk8VsTdnwyiZONUfKAPsGtrZKjP2G4YYy__Jg';
-  var DEFAULTS = { s1: '1964695708', s2: 'Brüt Faiz/Pasif Bakiye' };
+  var DEFAULTS = { s1: '1964695708', s2: '1413054098' };
   var S2_ALTS = ['Brüt Faiz / Pasif Bakiye', 'Brüt Faiz/Pasif Bakiye', 'Brüt Faiz Pasif Bakiye'];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -128,10 +128,12 @@
 
     list.innerHTML = ranked.map(function (x, i) {
       var diff = i === 0 ? '' : '<small>' + nf2.format(x.daily - best) + ' TL</small>';
+      var pb = (x.extras || []).find(function (e) { return /pasif/i.test(e.label); });
       var pasif = x.pasif
-        ? '<div class="rate"><span>Brüt faiz / pasif bakiye</span><b>%' + nf2.format(x.pasif.v) + '</b>' + modeTag(x.pasif) + '</div>'
+        ? '<div class="rate"><span>Brüt faiz / pasif bakiye</span><b>%' + nf2.format(x.pasif.v) + '</b>' + modeTag(x.pasif) +
+          (pb ? '<span class="pb">pasif bakiye: ' + nf0.format(pb.v) + ' TL</span>' : '') + '</div>'
         : '<div class="rate na"><span>Brüt faiz / pasif bakiye</span><b>' + (res.hasPasif ? 'veri yok' : '—') + '</b></div>';
-      var extras = (x.extras || []).filter(function (e) { return !x.pasif || Math.abs(e.v - x.pasif.v) > 1e-9; });
+      var extras = (x.extras || []).filter(function (e) { return e !== pb && (!x.pasif || Math.abs(e.v - x.pasif.v) > 1e-9); });
       var ex = extras.length ? '<div class="more"><details><summary>2. sayfa detayı</summary>' +
         extras.map(function (e) { return esc(e.label) + ': <b>' + nf2.format(e.v) + '</b>'; }).join('<br>') + '</details></div>' : '';
       return '<li class="item' + (i === 0 ? ' top1' : '') + '">' +

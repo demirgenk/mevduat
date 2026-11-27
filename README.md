@@ -19,7 +19,7 @@ Listede her banka için:
 
 ## Ayarlar (⚙)
 
-Tablonun sayfaları `gid` numarası ya da sekme adıyla seçilir. 1. sayfa varsayılan olarak `gid=1964695708`'dir. 2. sayfa okunamazsa tabloda o sekmeyi açıp adres çubuğundaki `gid=` sayısını Ayarlar'a yazın.
+Tablonun sayfaları `gid` numarası ya da sekme adıyla seçilir. Varsayılanlar: 1. sayfa `gid=1964695708`, 2. sayfa `gid=1413054098`. Tablo sekmeleri değişirse yeni `gid=` sayısını Ayarlar'a yazın.
 
 Tablonun "bağlantıya sahip olan herkes görüntüleyebilir" olarak paylaşılmış olması gerekir.
 

@@ -40,6 +40,7 @@ main{max-width:720px;margin:0 auto;padding:6px 16px 32px}
 .rate{background:var(--chip);border-radius:10px;padding:7px 10px}
 .rate span{display:block;font-size:11px;color:var(--mute)}
 .rate b{font-size:16px}
+.rate .pb{margin-top:2px}
 .rate.na b{color:var(--mute);font-weight:500}
 .more{grid-column:1/-1;font-size:12px;color:var(--mute);margin-top:6px}
 .more details summary{cursor:pointer}

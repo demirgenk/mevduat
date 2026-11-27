@@ -73,3 +73,19 @@ assert(c2.extras.length >= 1);
 assert.strictEqual(C.sortItems(r.ranked, 'pasif')[0].banka, 'ColendiBank');
 
 console.log('Tüm testler geçti');
+
+// Gerçek 2. sayfa verisi (gid=1413054098): Pasif Bakiye TL satırı
+const csv3 = [
+  '"Anapara (TL)","Banka/Firma\nHesap\nHoş Geldin Faizi Süresi","Akbank\nSerbest Plus\n(sınırsız)","Aktif Bank\nN Kolay Bono\n(sınırsız)","ColendiBank\nKazandıran Hesap\n(sınırsız)"',
+  '"9.999","Brüt Faiz Oranı (%)","","37,00","43,00"',
+  '"","Pasif Bakiye (TL)","","0","1.000"',
+  '"24.999","Brüt Faiz Oranı (%)","37,50","37,00","43,00"',
+  '"","Pasif Bakiye (TL)","2.499,90","0","2.500"'
+].join('\n');
+const s3 = C.buildSheet(C.parseCSV(csv3));
+r = C.computeAll(10000, s1, s3);
+const c3 = r.ranked.find(x => x.banka === 'ColendiBank');
+assert.strictEqual(c3.pasif.v, 43);
+assert.strictEqual(c3.extras.find(e => /pasif/i.test(e.label)).v, 1000);
+assert.strictEqual(r.ranked.find(x => x.banka === 'Aktif Bank').pasif.v, 37);
+console.log('2. sayfa testi geçti');
