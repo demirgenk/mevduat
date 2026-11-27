@@ -163,7 +163,7 @@
   }
 
   /* ---------- Ana hesap ---------- */
-  function computeAll(amount, s1, s2, days, infl) {
+  function computeAll(amount, s1, s2, days) {
     days = days > 0 ? days : 30;
     var grossS = series(s1, [
       function (l) { return l.indexOf('gerçek') >= 0 && l.indexOf('brüt') >= 0; },
@@ -215,12 +215,7 @@
         item.stopaj = (1 - ratio) * 100;
         item.grossTotal = amount * g.v / 100 / 365 * days;
         item.taxTotal = item.grossTotal - item.total;
-        item.real = null; item.realAnnual = null;
-        if (typeof infl === 'number' && isFinite(infl) && infl > -99) {
-          var f = 1 + infl / 100;
-          item.real = (amount + item.total) / Math.pow(f, days / 365) - amount;
-          item.realAnnual = ((1 + item.daily * 365 / amount) / f - 1) * 100;
-        }
+        item.netRate = g.v * ratio;
         item.days = days;
         item.yearly = item.daily * 365;
         var dm = /(\d+)/.exec(b.sure || '');

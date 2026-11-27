@@ -102,3 +102,21 @@ dialog input{width:100%;margin-top:4px;padding:10px;border:1px solid var(--line)
 .stats b{font-size:12.5px;white-space:nowrap}
 .stats .best{color:var(--gold)}
 .stats .behind{color:var(--mute)}
+
+/* v2 — renkli belirgin çerçeveler, 3'lü faiz kutuları */
+.item{--c:#0f9d8a;border:2px solid var(--c);box-shadow:none;background:color-mix(in srgb,var(--c) 5%,var(--card))}
+.item.c0{--c:#d69e2e;box-shadow:0 2px 10px color-mix(in srgb,var(--c) 35%,transparent)}
+.item.c1{--c:#0f9d8a}
+.item.c2{--c:#3b82f6}
+.item.c3{--c:#8b5cf6}
+.item.c4{--c:#ec4899}
+.item.c5{--c:#f97316}
+.item.c6{--c:#22a559}
+.item .rank{background:var(--c);color:#fff}
+.pills{grid-template-columns:repeat(3,1fr)}
+.pills .rate{background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.pills .rate .pb{display:block;margin-left:0;white-space:normal;line-height:1.2}
+.pills .rate .l{font-size:10px}
+.stats{grid-template-columns:repeat(4,1fr);gap:4px}
+.stats b{font-size:12px}
+.stats .l{overflow:hidden;text-overflow:ellipsis}

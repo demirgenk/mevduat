@@ -20,7 +20,6 @@
   state.amount = lsGet('mevduat.amount', 100000);
   state.sort = lsGet('mevduat.sort', 'daily');
   state.days = lsGet('mevduat.days', 30);
-  state.infl = lsGet('mevduat.infl', 29.77);
 
   /* ---------- Veri çekme ---------- */
   function sel(ref) { return /^\d+$/.test(ref) ? 'gid=' + ref : 'sheet=' + encodeURIComponent(ref); }
@@ -126,38 +125,38 @@
     if (!amt || amt <= 0) { list.innerHTML = ''; $('unavailWrap').hidden = true; return; }
 
     var days = state.days > 0 ? state.days : 30;
-    var res = C.computeAll(amt, s1, s2, days, state.infl);
+    var res = C.computeAll(amt, s1, s2, days);
     var ranked = C.sortItems(res.ranked, state.sort);
     var best = ranked.length ? ranked[0].total : 0;
 
     list.innerHTML = ranked.map(function (x, i) {
       var pb = (x.extras || []).find(function (e) { return /pasif/i.test(e.label); });
-      var pasif = x.pasif
-        ? '<div class="rate"><span class="l">Brüt faiz · pasif bakiye</span><b>%' + nf2.format(x.pasif.v) + '</b>' + modeTag(x.pasif) +
-          (pb ? '<span class="pb">pasif: ' + nf0.format(pb.v) + ' TL</span>' : '') + '</div>'
-        : '<div class="rate na"><span class="l">Brüt faiz · pasif bakiye</span><b>' + (res.hasPasif ? 'veri yok' : '—') + '</b></div>';
+      var cls = i === 0 ? 'c0' : 'c' + (((i - 1) % 6) + 1);
+      var brut = x.pasif
+        ? '<div class="rate"><span class="l">Brüt faiz</span><b>%' + nf2.format(x.pasif.v) + '</b>' + modeTag(x.pasif) + '</div>'
+        : '<div class="rate na"><span class="l">Brüt faiz</span><b>' + (res.hasPasif ? 'veri yok' : '—') + '</b></div>';
+      var gercek = '<div class="rate"><span class="l">Gerçek faiz (pasif)</span><b>%' + nf2.format(x.gross.v) + '</b>' + modeTag(x.gross) +
+        (pb ? '<span class="pb">pasif bakiye ' + nf0.format(pb.v) + ' TL</span>' : '') + '</div>';
+      var net = '<div class="rate"><span class="l">Net faiz (stopaj)</span><b>%' + nf2.format(x.netRate) + '</b>' +
+        '<span class="pb">stopaj %' + nf1.format(x.stopaj) + '</span></div>';
       var extras = (x.extras || []).filter(function (e) { return e !== pb && (!x.pasif || Math.abs(e.v - x.pasif.v) > 1e-9); });
       var ex = extras.length ? '<div class="more"><details><summary>2. sayfa detayı</summary>' +
         extras.map(function (e) { return esc(e.label) + ': <b>' + nf2.format(e.v) + '</b>'; }).join('<br>') + '</details></div>' : '';
-      var grossPill = '<div class="rate"><span class="l">Gerçek brüt faiz</span><b>%' + nf2.format(x.gross.v) + '</b>' + modeTag(x.gross) + '</div>';
-      var taxPill = '<div class="rate"><span class="l">Stopaj (vergi)</span><b>%' + nf1.format(x.stopaj) + '</b><span class="pb">−' + nf2.format(x.taxTotal) + ' TL</span></div>';
-      var realPill = x.real == null ? '' :
-        '<div class="rate ' + (x.real < 0 ? 'neg' : 'pos') + '"><span class="l">Reel kazanç (enflasyon sonrası)</span><b>' + (x.real < 0 ? '−' : '+') + nf2.format(Math.abs(x.real)) + ' TL</b>' +
-        '<span class="pb">yıllık %' + nf1.format(x.realAnnual) + '</span></div>';
       var diffCell = i === 0
-        ? '<div><span class="l">Sıralama</span><b class="best">En çok kazandıran</b></div>'
-        : '<div><span class="l">1. bankadan fark</span><b class="behind">−' + nf2.format(best - x.total) + ' TL</b></div>';
-      return '<li class="item' + (i === 0 ? ' top1' : '') + '">' +
+        ? '<div><span class="l">Durum</span><b class="best">En yüksek</b></div>'
+        : '<div><span class="l">1. banka farkı</span><b class="behind">−' + nf2.format(best - x.total) + ' TL</b></div>';
+      return '<li class="item ' + cls + '">' +
         '<div class="rank">' + (i + 1) + '</div>' +
         '<div class="name">' + esc(x.banka) + '</div>' +
         '<div class="gain"><b>' + nf2.format(x.total) + ' TL</b><small>' + nf0.format(days) + ' günde net</small></div>' +
         '<div class="sub">' + esc(x.hesap) +
           (x.sure ? '<div class="hg">Hoş geldin: ' + esc(x.sure) + '</div>' : '') +
           (x.shortWelcome ? '<span class="tag warn">hoş geldin ' + x.sureDays + ' gün; sonrası farklı olabilir</span>' : '') + '</div>' +
-        '<div class="pills">' + grossPill + pasif + taxPill + realPill + '</div>' +
+        '<div class="pills">' + brut + gercek + net + '</div>' +
         '<div class="stats">' +
           '<div><span class="l">Günlük net</span><b>' + nf2.format(x.daily) + ' TL</b></div>' +
-          '<div><span class="l">Yıllık net (basit)</span><b>' + nf0.format(x.yearly) + ' TL</b></div>' +
+          '<div><span class="l">Yıllık net</span><b>' + nf0.format(x.yearly) + ' TL</b></div>' +
+          '<div><span class="l">Vergi (' + nf0.format(days) + ' gün)</span><b>−' + nf2.format(x.taxTotal) + ' TL</b></div>' +
           diffCell + '</div>' + ex +
         '</li>';
     }).join('');
@@ -178,13 +177,6 @@
   }
   input.addEventListener('input', function () { fmtInput(); render(); });
   input.value = nf0.format(state.amount);
-
-  var iInput = $('infl');
-  iInput.value = String(state.infl).replace('.', ',');
-  iInput.addEventListener('input', function () {
-    var v = C.parseNum(iInput.value.replace(/[^\d,.\-]/g, ''));
-    state.infl = v == null ? null : v; lsSet('mevduat.infl', state.infl); render();
-  });
 
   var dInput = $('days');
   function syncDays() { document.querySelectorAll('[data-days]').forEach(function (b) { b.classList.toggle('on', +b.dataset.days === state.days); }); }

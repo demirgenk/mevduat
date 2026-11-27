@@ -1,5 +1,5 @@
 /* Uygulama kabuğunu önbelleğe alır (ağ öncelikli, çevrimdışıyken önbellek). Google Sheets istekleri hiç yakalanmaz. */
-var CACHE = 'mevduat-v1';
+var CACHE = 'mevduat-v2';
 var SHELL = ['./', 'index.html', 'style.css', 'core.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {

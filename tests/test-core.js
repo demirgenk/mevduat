@@ -105,16 +105,12 @@ r = C.computeAll(25000, C.buildSheet(C.parseCSV(csv4)), null, 30);
 assert.strictEqual(r.ranked.find(x => x.banka === 'Akbank').shortWelcome, false);
 console.log('Gün sayısı testi geçti');
 
-// Vergi ve reel kazanç
-r = C.computeAll(100000, s1, null, 365, 30);
+// Vergi ve net faiz
+r = C.computeAll(100000, s1, null, 365);
 const ct = r.ranked.find(x => x.banka === 'ColendiBank');
 assert(Math.abs(ct.stopaj - 17.5) < 1e-6, 'stopaj ' + ct.stopaj);
 assert(Math.abs(ct.grossTotal - ct.total - ct.taxTotal) < 1e-6);
 assert(Math.abs(ct.taxTotal - ct.grossTotal * 0.175) < 1e-6);
-assert(Math.abs(ct.real - ((100000 + ct.total) / 1.3 - 100000)) < 1e-6);
-assert(ct.real > 0 && Math.abs(ct.realAnnual - ((1.405 * 0 + 1 + 0.405 * 0.825) / 1.3 - 1) * 100) < 1e-6);  // net %33,4 > enflasyon %30
-r = C.computeAll(100000, s1, null, 365, 40);
-assert(r.ranked.find(x => x.banka === 'ColendiBank').real < 0);   // enflasyon %40 > net getiri
-r = C.computeAll(100000, s1, null, 365, null);
-assert.strictEqual(r.ranked[0].real, null);
-console.log('Vergi/reel testi geçti');
+assert(Math.abs(ct.netRate - 40.5 * 0.825) < 1e-6);
+assert.strictEqual(ct.real, undefined);
+console.log('Vergi/net faiz testi geçti');
