@@ -120,7 +120,7 @@
     nb.textContent = state.notice.join(' ');
 
     var when = state.ts ? new Date(state.ts).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-    $('status').textContent = (state.loadingErr ? 'Çevrimdışı/yenilenemedi (kayıtlı veri) · ' : 'Güncel · ') + when + ' · ' + nf0.format(amt) + ' TL · ' + nf0.format(state.days > 0 ? state.days : 30) + ' gün';
+    $('status').textContent = (state.loadingErr ? 'Çevrimdışı/yenilenemedi (kayıtlı veri) · ' : 'Güncel · ') + when + ' · ' + nf0.format(amt) + ' ₺ · ' + nf0.format(state.days > 0 ? state.days : 30) + ' gün';
 
     if (!amt || amt <= 0) { list.innerHTML = ''; $('unavailWrap').hidden = true; return; }
 
@@ -136,27 +136,27 @@
         ? '<div class="rate"><span class="l">Brüt faiz</span><b>%' + nf2.format(x.pasif.v) + '</b>' + modeTag(x.pasif) + '</div>'
         : '<div class="rate na"><span class="l">Brüt faiz</span><b>' + (res.hasPasif ? 'veri yok' : '—') + '</b></div>';
       var gercek = '<div class="rate"><span class="l">Gerçek faiz (pasif)</span><b>%' + nf2.format(x.gross.v) + '</b>' + modeTag(x.gross) +
-        (pb ? '<span class="pb">pasif bakiye ' + nf0.format(pb.v) + ' TL</span>' : '') + '</div>';
+        (pb ? '<span class="pb">pasif ' + nf0.format(pb.v) + ' ₺</span>' : '') + '</div>';
       var net = '<div class="rate"><span class="l">Net faiz (stopaj)</span><b>%' + nf2.format(x.netRate) + '</b>' +
         '<span class="pb">stopaj %' + nf1.format(x.stopaj) + '</span></div>';
       var extras = (x.extras || []).filter(function (e) { return e !== pb && (!x.pasif || Math.abs(e.v - x.pasif.v) > 1e-9); });
       var ex = extras.length ? '<div class="more"><details><summary>2. sayfa detayı</summary>' +
-        extras.map(function (e) { return esc(e.label) + ': <b>' + nf2.format(e.v) + '</b>'; }).join('<br>') + '</details></div>' : '';
+        extras.map(function (e) { return esc(e.label.replace(/\(TL\)/g, '(₺)')) + ': <b>' + nf2.format(e.v) + '</b>'; }).join('<br>') + '</details></div>' : '';
       var diffCell = i === 0
         ? '<div><span class="l">Durum</span><b class="best">En yüksek</b></div>'
-        : '<div><span class="l">1. banka farkı</span><b class="behind">−' + nf2.format(best - x.total) + ' TL</b></div>';
+        : '<div><span class="l">1. banka farkı</span><b class="behind">−' + nf2.format(best - x.total) + ' ₺</b></div>';
       return '<li class="item ' + cls + '">' +
         '<div class="rank">' + (i + 1) + '</div>' +
         '<div class="name">' + esc(x.banka) + '</div>' +
-        '<div class="gain"><b>' + nf2.format(x.total) + ' TL</b><small>' + nf0.format(days) + ' günde net</small></div>' +
+        '<div class="gain"><b>' + nf2.format(x.total) + ' ₺</b><small>' + nf0.format(days) + ' günde net</small></div>' +
         '<div class="sub">' + esc(x.hesap) +
           (x.sure ? '<div class="hg">Hoş geldin: ' + esc(x.sure) + '</div>' : '') +
           (x.shortWelcome ? '<span class="tag warn">hoş geldin ' + x.sureDays + ' gün; sonrası farklı olabilir</span>' : '') + '</div>' +
         '<div class="pills">' + brut + gercek + net + '</div>' +
         '<div class="stats">' +
-          '<div><span class="l">Günlük net</span><b>' + nf2.format(x.daily) + ' TL</b></div>' +
-          '<div><span class="l">Yıllık net</span><b>' + nf0.format(x.yearly) + ' TL</b></div>' +
-          '<div><span class="l">Vergi (' + nf0.format(days) + ' gün)</span><b>−' + nf2.format(x.taxTotal) + ' TL</b></div>' +
+          '<div><span class="l">Günlük net</span><b>' + nf2.format(x.daily) + ' ₺</b></div>' +
+          '<div><span class="l">Yıllık net</span><b>' + nf0.format(x.yearly) + ' ₺</b></div>' +
+          '<div><span class="l">Vergi (' + nf0.format(days) + ' gün)</span><b>−' + nf2.format(x.taxTotal) + ' ₺</b></div>' +
           diffCell + '</div>' + ex +
         '</li>';
     }).join('');
