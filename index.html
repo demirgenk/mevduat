@@ -39,6 +39,11 @@
         <button data-days="365" class="chip">365</button>
       </div>
     </div>
+    <label for="infl" class="dayslabel">Yıllık enflasyon (%) — reel kazanç için</label>
+    <div class="daysrow">
+      <input id="infl" type="text" inputmode="decimal" autocomplete="off" placeholder="29,77">
+      <span class="hint">Varsayılan: TÜİK Ekim 2026 yıllık TÜFE %29,77. Değiştirebilirsiniz.</span>
+    </div>
     <div class="sort" role="group" aria-label="Sıralama">
       <span>Sırala:</span>
       <button data-sort="daily" class="chip on">Net kazanç</button>
@@ -57,7 +62,7 @@
     <ul id="unavail"></ul>
   </details>
 
-  <p class="foot">Kaynak: herkese açık Google Sheets tablosu. Net kazanç = tutar × gerçek brüt faiz ÷ 365 × gün × (1 − stopaj) (basit faiz, bileşik değil). Tablo kademeleri arasındaki tutarlar için değerler doğrusal tahmin edilir. Bilgilendirme amaçlıdır, yatırım tavsiyesi değildir.</p>
+  <p class="foot">Kaynak: herkese açık Google Sheets tablosu. Net kazanç = tutar × gerçek brüt faiz ÷ 365 × gün × (1 − stopaj) (basit faiz, bileşik değil). Stopaj oranı tablodaki net/brüt getiriden bankaya göre çıkarılır (vadeli %17,5, bono/katılım %15). Reel kazanç = (anapara + net kazanç) ÷ (1 + enflasyon)^(gün/365) − anapara; yani bugünkü alım gücüyle kazancınız. Tablo kademeleri arasındaki tutarlar için değerler doğrusal tahmin edilir. Bilgilendirme amaçlıdır, yatırım tavsiyesi değildir.</p>
 </main>
 
 <dialog id="settings">

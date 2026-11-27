@@ -7,6 +7,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var nf0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
+  var nf1 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
   var nf2 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   var state = { amount: 100000, sort: 'daily', g1: null, g2: null, ts: null, notice: [], loadingErr: null };
@@ -19,6 +20,7 @@
   state.amount = lsGet('mevduat.amount', 100000);
   state.sort = lsGet('mevduat.sort', 'daily');
   state.days = lsGet('mevduat.days', 30);
+  state.infl = lsGet('mevduat.infl', 29.77);
 
   /* ---------- Veri çekme ---------- */
   function sel(ref) { return /^\d+$/.test(ref) ? 'gid=' + ref : 'sheet=' + encodeURIComponent(ref); }
@@ -124,7 +126,7 @@
     if (!amt || amt <= 0) { list.innerHTML = ''; $('unavailWrap').hidden = true; return; }
 
     var days = state.days > 0 ? state.days : 30;
-    var res = C.computeAll(amt, s1, s2, days);
+    var res = C.computeAll(amt, s1, s2, days, state.infl);
     var ranked = C.sortItems(res.ranked, state.sort);
     var best = ranked.length ? ranked[0].total : 0;
 
@@ -137,13 +139,19 @@
       var extras = (x.extras || []).filter(function (e) { return e !== pb && (!x.pasif || Math.abs(e.v - x.pasif.v) > 1e-9); });
       var ex = extras.length ? '<div class="more"><details><summary>2. sayfa detayı</summary>' +
         extras.map(function (e) { return esc(e.label) + ': <b>' + nf2.format(e.v) + '</b>'; }).join('<br>') + '</details></div>' : '';
+      var taxPill = '<div class="rate"><span>Stopaj (vergi)</span><b>%' + nf1.format(x.stopaj) + '</b><span class="pb">−' + nf2.format(x.taxTotal) + ' TL vergi</span></div>';
+      var realPill = x.real == null ? '' :
+        '<div class="rate ' + (x.real < 0 ? 'neg' : 'pos') + '"><span>Reel kazanç</span><b>' + (x.real < 0 ? '−' : '+') + nf2.format(Math.abs(x.real)) + ' TL</b>' +
+        '<span class="pb">reel yıllık %' + nf2.format(x.realAnnual) + '</span></div>';
       return '<li class="item' + (i === 0 ? ' top1' : '') + '">' +
         '<div class="rank">' + (i + 1) + '</div>' +
         '<div class="name">' + esc(x.banka) + '</div>' +
         '<div class="gain"><b>' + nf2.format(x.total) + ' TL</b><small>' + nf0.format(days) + ' günde net</small></div>' +
-        '<div class="sub">' + esc(x.hesap) + (x.sure ? ' · hoş geldin: ' + esc(x.sure) : '') +
-          (x.shortWelcome ? ' <span class="tag warn">hoş geldin faizi ' + x.sureDays + ' gün; sonrası için oran farklı olabilir</span>' : '') + '</div>' +
+        '<div class="sub">' + esc(x.hesap) +
+          (x.sure ? '<div class="hg">Hoş geldin: ' + esc(x.sure) + '</div>' : '') +
+          (x.shortWelcome ? '<span class="tag warn">hoş geldin faizi ' + x.sureDays + ' gün; sonrası için oran farklı olabilir</span>' : '') + '</div>' +
         '<div class="rates"><div class="rate"><span>Gerçek brüt faiz</span><b>%' + nf2.format(x.gross.v) + '</b>' + modeTag(x.gross) + '</div>' + pasif + '</div>' +
+        '<div class="rates">' + taxPill + realPill + '</div>' +
         '<div class="more meta"><span>Günlük: <b>' + nf2.format(x.daily) + ' TL</b></span><span>1 yıl (basit): <b>' + nf0.format(x.yearly) + ' TL</b></span>' +
         (i > 0 ? '<span>1. sıraya göre: <b>−' + nf0.format(best - x.total) + ' TL</b></span>' : '') + '</div>' + ex +
         '</li>';
@@ -165,6 +173,13 @@
   }
   input.addEventListener('input', function () { fmtInput(); render(); });
   input.value = nf0.format(state.amount);
+
+  var iInput = $('infl');
+  iInput.value = String(state.infl).replace('.', ',');
+  iInput.addEventListener('input', function () {
+    var v = C.parseNum(iInput.value.replace(/[^\d,.\-]/g, ''));
+    state.infl = v == null ? null : v; lsSet('mevduat.infl', state.infl); render();
+  });
 
   var dInput = $('days');
   function syncDays() { document.querySelectorAll('[data-days]').forEach(function (b) { b.classList.toggle('on', +b.dataset.days === state.days); }); }

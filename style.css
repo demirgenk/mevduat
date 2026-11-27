@@ -74,3 +74,10 @@ dialog input{width:100%;margin-top:4px;padding:10px;border:1px solid var(--line)
 .meta{display:flex;flex-wrap:wrap;gap:2px 14px}
 .meta span{white-space:nowrap}
 .rate span{white-space:nowrap}
+
+.rate.neg b{color:#c0392b}
+.rate.pos b{color:var(--gain)}
+@media (prefers-color-scheme:dark){.rate.neg b{color:#ff8a80}}
+.hg{font-size:12px;color:var(--mute);margin-top:1px}
+.daysrow .hint{font-size:11px;color:var(--mute);flex:1 1 150px}
+#infl{width:96px;font-size:22px;font-weight:700;border:0;border-bottom:2px solid var(--brand);background:transparent;color:var(--ink);padding:4px 0;outline:none}
