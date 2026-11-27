@@ -232,6 +232,28 @@
     };
   }
 
+  /* Kullanıcının kendi girdiği oran: ((tutar − pasif) × brüt + pasif × pasif faizi) ÷ tutar */
+  function computeCustom(e, amount, days) {
+    days = days > 0 ? days : 30;
+    var pv = Math.max(e.pasifVal || 0, 0);
+    var P = e.pasifUnit === 'pct' ? amount * Math.min(pv, 100) / 100 : Math.min(pv, amount);
+    var pr = e.pasifRate || 0;
+    var st = e.stopaj == null ? 17.5 : e.stopaj;
+    var real = amount > 0 ? ((amount - P) * e.brut + P * pr) / amount : 0;
+    var daily = amount * real / 100 / 365 * (1 - st / 100);
+    var grossDaily = amount * real / 100 / 365;
+    var sureDays = e.sure > 0 ? e.sure : Infinity;
+    return {
+      custom: true, id: e.id, banka: e.name || 'Özel oran', hesap: '', sure: e.sure > 0 ? e.sure + ' gün' : '',
+      gross: { v: real, mode: 'exact' }, pasif: { v: e.brut, mode: 'exact' },
+      extras: [{ label: 'Pasif Bakiye (TL)', v: P }], pasifTL: P,
+      netRatio: 1 - st / 100, stopaj: st, netRate: real * (1 - st / 100),
+      daily: daily, total: daily * days, days: days, yearly: daily * 365,
+      grossTotal: grossDaily * days, taxTotal: (grossDaily - daily) * days,
+      sureDays: sureDays, shortWelcome: sureDays < days
+    };
+  }
+
   function sortItems(list, by) {
     var f = by === 'gross' ? function (x) { return x.gross.v; }
           : by === 'pasif' ? function (x) { return x.pasif ? x.pasif.v : -Infinity; }
@@ -239,5 +261,5 @@
     return list.slice().sort(function (a, b) { return f(b) - f(a) || b.total - a.total; });
   }
 
-  return { parseCSV: parseCSV, parseNum: parseNum, parseBankHeader: parseBankHeader, buildSheet: buildSheet, interp: interp, computeAll: computeAll, sortItems: sortItems };
+  return { parseCSV: parseCSV, parseNum: parseNum, parseBankHeader: parseBankHeader, buildSheet: buildSheet, interp: interp, computeAll: computeAll, computeCustom: computeCustom, sortItems: sortItems };
 });

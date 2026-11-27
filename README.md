@@ -17,6 +17,12 @@ Listede her banka için:
    - **Android (Chrome):** menü (⋮) → *Uygulamayı yükle* / *Ana ekrana ekle*. Sağ üstte çıkan **Yükle** düğmesi de kullanılabilir.
    - **iPhone (Safari):** Paylaş → *Ana Ekrana Ekle*.
 
+## Kendi oranlarım (+)
+
+Sağ alttaki **+** düğmesiyle tablo dışı bir teklifi girebilirsiniz: banka/hesap adı, brüt faiz, pasif bakiye (₺ tutar ya da % oran), pasif bakiyeye ödenen faiz, stopaj ve hoş geldin süresi. Girişler telefonda saklanır, tablo bankalarıyla aynı listede, aynı tutar ve gün sayısına göre hesaplanıp sıralanır; kartta **Kendi girişim** etiketi olur. Kartın altındaki *Düzenle* / *Sil* ile değiştirebilirsiniz.
+
+Gerçek faiz = ((tutar − pasif) × brüt + pasif × pasif faizi) ÷ tutar. Bu formül tablodaki ColendiBank ve Fibabanka Getirfinans satırlarıyla doğrulanmıştır.
+
 ## Ayarlar (⚙)
 
 Tablonun sayfaları `gid` numarası ya da sekme adıyla seçilir. Varsayılanlar: 1. sayfa `gid=1964695708`, 2. sayfa `gid=1413054098`. Tablo sekmeleri değişirse yeni `gid=` sayısını Ayarlar'a yazın.

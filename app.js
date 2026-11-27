@@ -20,6 +20,7 @@
   state.amount = lsGet('mevduat.amount', 100000);
   state.sort = lsGet('mevduat.sort', 'daily');
   state.days = lsGet('mevduat.days', 30);
+  state.custom = lsGet('mevduat.custom', []);
 
   /* ---------- Veri çekme ---------- */
   function sel(ref) { return /^\d+$/.test(ref) ? 'gid=' + ref : 'sheet=' + encodeURIComponent(ref); }
@@ -109,24 +110,25 @@
 
   function render() {
     var list = $('list');
-    if (!state.g1) {
+    if (!state.g1 && !state.custom.length) {
       $('status').textContent = state.loadingErr ? 'Veri alınamadı: ' + state.loadingErr : 'Yükleniyor…';
       list.innerHTML = ''; $('unavailWrap').hidden = true; return;
     }
-    var s1 = C.buildSheet(state.g1), s2 = state.g2 ? C.buildSheet(state.g2) : null;
+    var s1 = state.g1 ? C.buildSheet(state.g1) : null, s2 = state.g2 ? C.buildSheet(state.g2) : null;
     var amt = state.amount;
     var nb = $('notice');
     nb.hidden = !state.notice.length;
     nb.textContent = state.notice.join(' ');
 
     var when = state.ts ? new Date(state.ts).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-    $('status').textContent = (state.loadingErr ? 'Çevrimdışı/yenilenemedi (kayıtlı veri) · ' : 'Güncel · ') + when + ' · ' + nf0.format(amt) + ' ₺ · ' + nf0.format(state.days > 0 ? state.days : 30) + ' gün';
+    $('status').textContent = (!state.g1 ? 'Tablo verisi alınamadı, yalnızca kendi girişleriniz · ' : (state.loadingErr ? 'Çevrimdışı/yenilenemedi (kayıtlı veri) · ' : 'Güncel · ')) + when + ' · ' + nf0.format(amt) + ' ₺ · ' + nf0.format(state.days > 0 ? state.days : 30) + ' gün';
 
     if (!amt || amt <= 0) { list.innerHTML = ''; $('unavailWrap').hidden = true; return; }
 
     var days = state.days > 0 ? state.days : 30;
-    var res = C.computeAll(amt, s1, s2, days);
-    var ranked = C.sortItems(res.ranked, state.sort);
+    var res = s1 ? C.computeAll(amt, s1, s2, days) : { ranked: [], unavailable: [], hasPasif: !!s2 };
+    var own = state.custom.map(function (e) { return C.computeCustom(e, amt, days); });
+    var ranked = C.sortItems(res.ranked.concat(own), state.sort);
     var best = ranked.length ? ranked[0].total : 0;
 
     list.innerHTML = ranked.map(function (x, i) {
@@ -147,7 +149,7 @@
         : '<div><span class="l">1. banka farkı</span><b class="behind">−' + nf2.format(best - x.total) + ' ₺</b></div>';
       return '<li class="item ' + cls + '">' +
         '<div class="rank">' + (i + 1) + '</div>' +
-        '<div class="name">' + esc(x.banka) + '</div>' +
+        '<div class="name">' + esc(x.banka) + (x.custom ? '<span class="tag own">Kendi girişim</span>' : '') + '</div>' +
         '<div class="gain"><b>' + nf2.format(x.total) + ' ₺</b><small>' + nf0.format(days) + ' günde net</small></div>' +
         '<div class="sub">' + esc(x.hesap) +
           (x.sure ? '<div class="hg">Hoş geldin: ' + esc(x.sure) + '</div>' : '') +
@@ -157,7 +159,8 @@
           '<div><span class="l">Günlük net</span><b>' + nf2.format(x.daily) + ' ₺</b></div>' +
           '<div><span class="l">Yıllık net</span><b>' + nf0.format(x.yearly) + ' ₺</b></div>' +
           '<div><span class="l">Vergi (' + nf0.format(days) + ' gün)</span><b>−' + nf2.format(x.taxTotal) + ' ₺</b></div>' +
-          diffCell + '</div>' + ex +
+          diffCell + '</div>' +
+        (x.custom ? '<div class="acts"><button data-act="edit" data-id="' + esc(x.id) + '">Düzenle</button><button data-act="del" data-id="' + esc(x.id) + '">Sil</button></div>' : '') + ex +
         '</li>';
     }).join('');
 
@@ -214,6 +217,76 @@
   });
   $('cfgReset').addEventListener('click', function () { $('cfg1').value = DEFAULTS.s1; $('cfg2').value = DEFAULTS.s2; });
 
+  /* ---------- Kendi oranlarım ---------- */
+  var cdlg = $('customDlg'), editingId = null;
+  function numOf(id) { return C.parseNum($(id).value.replace(/[^\d,.\-]/g, '')); }
+  function fmtVal(v) { return v == null || v === 0 ? '' : String(v).replace('.', ','); }
+  function readForm() {
+    var brut = numOf('cBrut');
+    if (brut == null || brut <= 0 || brut > 300) return { err: 'Brüt faiz oranını girin (örn. 43,00).' };
+    var pv = numOf('cPasif');
+    if ($('cPasif').value.trim() && pv == null) return { err: 'Pasif bakiye geçersiz.' };
+    var pr = numOf('cPasifRate');
+    if ($('cPasifRate').value.trim() && pr == null) return { err: 'Pasif faiz oranı geçersiz.' };
+    var st = numOf('cStopaj');
+    if (st == null) st = 17.5;
+    if (st < 0 || st > 100) return { err: 'Stopaj 0 ile 100 arasında olmalı.' };
+    var sure = numOf('cSure');
+    return { entry: {
+      id: editingId || ('c' + Date.now()), name: $('cName').value.trim() || 'Özel oran', brut: brut,
+      pasifVal: pv || 0, pasifUnit: $('cPasifUnit').value, pasifRate: pr || 0, stopaj: st, sure: sure > 0 ? Math.round(sure) : null
+    } };
+  }
+  function updatePreview() {
+    var f = readForm(), pv = $('cPreview');
+    var days = state.days > 0 ? state.days : 30;
+    if (f.err || !state.amount) { pv.hidden = true; return; }
+    var c = C.computeCustom(f.entry, state.amount, days);
+    var over = f.entry.pasifUnit === 'try' && f.entry.pasifVal > state.amount;
+    pv.hidden = false;
+    pv.innerHTML = nf0.format(state.amount) + ' ₺ için: gerçek faiz <b>%' + nf2.format(c.gross.v) + '</b> · net faiz <b>%' + nf2.format(c.netRate) +
+      '</b><br>' + nf0.format(days) + ' günde net <b>' + nf2.format(c.total) + ' ₺</b> (günlük ' + nf2.format(c.daily) + ' ₺)' +
+      (over ? '<br>Pasif bakiye tutardan büyük, tutar kadar sayıldı.' : '');
+  }
+  function openForm(entry) {
+    editingId = entry ? entry.id : null;
+    $('customTitle').textContent = entry ? 'Girişi düzenle' : 'Kendi oranımı ekle';
+    $('cName').value = entry ? entry.name : '';
+    $('cBrut').value = entry ? fmtVal(entry.brut) : '';
+    $('cPasif').value = entry ? fmtVal(entry.pasifVal) : '';
+    $('cPasifUnit').value = entry ? entry.pasifUnit : 'try';
+    $('cPasifRate').value = entry ? fmtVal(entry.pasifRate) : '';
+    $('cStopaj').value = entry ? fmtVal(entry.stopaj) : '17,5';
+    $('cSure').value = entry && entry.sure ? entry.sure : '';
+    $('cErr').hidden = true;
+    updatePreview();
+    cdlg.showModal();
+  }
+  $('addBtn').addEventListener('click', function () { openForm(null); });
+  $('cCancel').addEventListener('click', function () { cdlg.close(); });
+  ['cName', 'cBrut', 'cPasif', 'cPasifUnit', 'cPasifRate', 'cStopaj', 'cSure'].forEach(function (id) {
+    $(id).addEventListener('input', updatePreview);
+  });
+  $('cSave').addEventListener('click', function () {
+    var f = readForm();
+    if (f.err) { $('cErr').textContent = f.err; $('cErr').hidden = false; return; }
+    var i = state.custom.findIndex(function (e) { return e.id === f.entry.id; });
+    if (i >= 0) state.custom[i] = f.entry; else state.custom.push(f.entry);
+    lsSet('mevduat.custom', state.custom);
+    cdlg.close(); render();
+  });
+  $('list').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-act]');
+    if (!b) return;
+    var id = b.dataset.id, e = state.custom.find(function (c) { return c.id === id; });
+    if (!e) return;
+    if (b.dataset.act === 'edit') openForm(e);
+    else if (confirm('“' + e.name + '” girişini silmek istiyor musunuz?')) {
+      state.custom = state.custom.filter(function (c) { return c.id !== id; });
+      lsSet('mevduat.custom', state.custom); render();
+    }
+  });
+
   /* ---------- PWA ---------- */
   var deferred;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('installBtn').hidden = false; });
@@ -225,5 +298,6 @@
   /* ---------- Başlangıç: önce kayıtlı veri, sonra canlı ---------- */
   var cache = lsGet('mevduat.cache', null);
   if (cache && cache.g1) { state.g1 = cache.g1; state.g2 = cache.g2; state.ts = cache.ts; render(); }
+  if (!cache && state.custom.length) render();
   loadAll();
 })();

@@ -15,7 +15,7 @@
 </head>
 <body>
 <header class="top">
-  <h1>Mevduat Karşılaştır <span class="ver">v3</span></h1>
+  <h1>Mevduat Karşılaştır <span class="ver">v4</span></h1>
   <div class="actions">
     <button id="installBtn" class="ghost" hidden>Yükle</button>
     <button id="refreshBtn" class="icon" aria-label="Yenile" title="Verileri yenile">⟳</button>
@@ -59,6 +59,47 @@
 
   <p class="foot">Kaynak: herkese açık Google Sheets tablosu. <b>Brüt faiz</b>: 2. sayfadaki oran. <b>Gerçek faiz (pasif)</b>: pasif bakiye hesaba katıldıktan sonraki oran (1. sayfa). <b>Net faiz (stopaj)</b>: gerçek faizden stopaj düşüldükten sonraki oran. Net kazanç = tutar × gerçek faiz ÷ 365 × gün × (1 − stopaj), basit faiz (bileşik değil). Yıllık net = günlük net × 365. Kademeler arasındaki tutarlar için değerler doğrusal tahmin edilir. Bilgilendirme amaçlıdır, yatırım tavsiyesi değildir.</p>
 </main>
+
+<button id="addBtn" class="fab" aria-label="Kendi oranımı ekle" title="Kendi oranımı ekle">+</button>
+
+<dialog id="customDlg">
+  <form id="customForm" method="dialog">
+    <h2 id="customTitle">Kendi oranımı ekle</h2>
+    <label>Banka / hesap adı
+      <input id="cName" type="text" maxlength="40" placeholder="Örn. X Bank Günlük">
+    </label>
+    <label>Brüt faiz oranı (%)
+      <input id="cBrut" type="text" inputmode="decimal" placeholder="43,00">
+    </label>
+    <label>Pasif bakiye (yoksa boş bırakın)
+      <div class="inline">
+        <input id="cPasif" type="text" inputmode="decimal" placeholder="1.000">
+        <select id="cPasifUnit" aria-label="Pasif bakiye birimi">
+          <option value="try">₺ tutar</option>
+          <option value="pct">% oran</option>
+        </select>
+      </div>
+    </label>
+    <label>Pasif bakiyeye ödenen faiz (%) — yoksa 0
+      <input id="cPasifRate" type="text" inputmode="decimal" placeholder="0">
+    </label>
+    <div class="two">
+      <label>Stopaj (%)
+        <input id="cStopaj" type="text" inputmode="decimal" value="17,5">
+      </label>
+      <label>Hoş geldin (gün)
+        <input id="cSure" type="text" inputmode="numeric" placeholder="sınırsız">
+      </label>
+    </div>
+    <div id="cPreview" class="preview" hidden></div>
+    <p id="cErr" class="err" hidden></p>
+    <p class="hint">Gerçek faiz = ((tutar − pasif) × brüt + pasif × pasif faizi) ÷ tutar. Girdiğiniz tutar ve gün sayısıyla hesaplanır, tablo bankalarıyla birlikte sıralanır.</p>
+    <div class="row">
+      <button type="button" id="cCancel" class="ghost">Vazgeç</button>
+      <button type="button" id="cSave" class="primary">Kaydet</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="settings">
   <form method="dialog">

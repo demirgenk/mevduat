@@ -114,3 +114,20 @@ assert(Math.abs(ct.taxTotal - ct.grossTotal * 0.175) < 1e-6);
 assert(Math.abs(ct.netRate - 40.5 * 0.825) < 1e-6);
 assert.strictEqual(ct.real, undefined);
 console.log('Vergi/net faiz testi geçti');
+
+// Kendi girişim: formül, tablodaki gerçek verilerle doğrulama
+let cu = C.computeCustom({ id: 'x', name: 'Colendi', brut: 43, pasifVal: 1000, pasifUnit: 'try', pasifRate: 18, stopaj: 17.5 }, 9999, 30);
+assert(Math.abs(cu.gross.v - 40.5) < 0.01, 'Colendi gerçek: ' + cu.gross.v);                // tablo: 40,50
+assert(Math.abs(cu.daily - 9.15) < 0.02, 'Colendi günlük: ' + cu.daily);                    // tablo: 9,15
+cu = C.computeCustom({ id: 'y', name: 'Getirfinans', brut: 40, pasifVal: 2500, pasifUnit: 'try', pasifRate: 3 }, 9999, 30);
+assert(Math.abs(cu.gross.v - 30.75) < 0.01, 'Getirfinans gerçek: ' + cu.gross.v);           // tablo: 30,75
+cu = C.computeCustom({ id: 'z', name: 'Pct', brut: 40, pasifVal: 10, pasifUnit: 'pct', pasifRate: 0, stopaj: 15 }, 100000, 90);
+assert(Math.abs(cu.pasifTL - 10000) < 1e-9 && Math.abs(cu.gross.v - 36) < 1e-9);
+assert(Math.abs(cu.netRate - 36 * 0.85) < 1e-9 && Math.abs(cu.total - cu.daily * 90) < 1e-9);
+cu = C.computeCustom({ id: 'w', name: 'Aşırı', brut: 40, pasifVal: 999999, pasifUnit: 'try' }, 1000, 30);
+assert.strictEqual(cu.pasifTL, 1000);                                                      // tutarı aşamaz
+// tablo satırlarıyla birlikte sıralanabilmeli
+r = C.computeAll(10000, s1, null, 30);
+const mixed = C.sortItems(r.ranked.concat([C.computeCustom({ id: 'm', name: 'Benim', brut: 60, pasifVal: 0, pasifUnit: 'try' }, 10000, 30)]), 'daily');
+assert.strictEqual(mixed[0].banka, 'Benim');
+console.log('Özel giriş testi geçti');
