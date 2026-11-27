@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mevduat">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>Mevduat Karşılaştır</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Mevduat Karşılaştır</h1>
+  <div class="actions">
+    <button id="installBtn" class="ghost" hidden>Yükle</button>
+    <button id="refreshBtn" class="icon" aria-label="Yenile" title="Verileri yenile">⟳</button>
+    <button id="settingsBtn" class="icon" aria-label="Ayarlar" title="Ayarlar">⚙</button>
+  </div>
+</header>
+
+<main>
+  <section class="card amount">
+    <label for="amount">Yatırılacak tutar (TL)</label>
+    <input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="100.000">
+    <div class="sort" role="group" aria-label="Sıralama">
+      <span>Sırala:</span>
+      <button data-sort="daily" class="chip on">Günlük net kazanç</button>
+      <button data-sort="gross" class="chip">Gerçek brüt faiz</button>
+      <button data-sort="pasif" class="chip">Brüt faiz (pasif)</button>
+    </div>
+  </section>
+
+  <p id="status" class="status" aria-live="polite">Yükleniyor…</p>
+  <div id="notice" class="notice" hidden></div>
+
+  <ol id="list" class="list"></ol>
+
+  <details id="unavailWrap" class="unavail" hidden>
+    <summary id="unavailTitle"></summary>
+    <ul id="unavail"></ul>
+  </details>
+
+  <p class="foot">Kaynak: herkese açık Google Sheets tablosu. Net kazanç = tutar × gerçek brüt faiz ÷ 365 × (1 − stopaj). Tablo kademeleri arasındaki tutarlar için değerler doğrusal tahmin edilir. Bilgilendirme amaçlıdır, yatırım tavsiyesi değildir.</p>
+</main>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>Ayarlar</h2>
+    <label>1. sayfa (Gerçek Brüt Faiz / Net Getiri)
+      <input id="cfg1" type="text" placeholder="gid numarası veya sekme adı">
+    </label>
+    <label>2. sayfa (Brüt Faiz / Pasif Bakiye)
+      <input id="cfg2" type="text" placeholder="gid numarası veya sekme adı">
+    </label>
+    <p class="hint">Sekme adı yerine adres çubuğundaki <b>gid=</b> sayısını yazmak daha güvenilirdir.</p>
+    <div class="row">
+      <button type="button" id="cfgReset" class="ghost">Varsayılan</button>
+      <button type="button" id="cfgSave" class="primary">Kaydet</button>
+      <button value="cancel" class="ghost">Kapat</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

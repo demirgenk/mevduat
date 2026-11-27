@@ -1,0 +1,75 @@
+const assert = require('assert');
+const C = require('../core.js');
+
+// Gerçek tablodan alınmış örnek (Akbank, Aktif Bank, ColendiBank) — CSV, Türkçe sayı biçimiyle
+const csv = [
+  '"Anapara (TL)","Banka/Firma\nHesap\nHoş Geldin Faizi Süresi","Akbank\nSerbest Plus\n(sınırsız)","Aktif Bank\nN Kolay Bono\n(sınırsız)","ColendiBank\nKazandıran Hesap\n(sınırsız)"',
+  '"9.999","Gerçek Brüt Faiz Oranı (%)","-","38,00","40,50"',
+  '"","Günlük Net Faiz Getirisi (TL)","-","8,85","9,15"',
+  '"24.999","Gerçek Brüt Faiz Oranı (%)","34,20","38,00","40,50"',
+  '"","Günlük Net Faiz Getirisi (TL)","19,32","22,12","22,88"',
+  '"49.999","Gerçek Brüt Faiz Oranı (%)","34,20","38,00","40,50"',
+  '"","Günlük Net Faiz Getirisi (TL)","38,65","44,25","45,77"',
+  '"3.499.999","Gerçek Brüt Faiz Oranı (%)","34,20","","40,50"',
+  '"","Günlük Net Faiz Getirisi (TL)","2.705,55","","3.203,94"',
+  '"","","","",""',
+  '"","Günlük Vadeli Hesap Stopaj Oranı (%)","17,50","",""',
+  '"","Günlük Bono Stopaj Oranı (%)","15,00","",""'
+].join('\n');
+
+const grid = C.parseCSV(csv);
+const s1 = C.buildSheet(grid);
+
+assert.strictEqual(s1.banks.length, 3);
+assert.deepStrictEqual(s1.tiers, [9999, 24999, 49999, 3499999]);
+assert.strictEqual(s1.banks[1].banka, 'Aktif Bank');
+assert.strictEqual(s1.banks[1].hesap, 'N Kolay Bono');
+assert.strictEqual(s1.banks[1].sure, 'sınırsız');
+assert.strictEqual(s1.stopaj.length, 2);
+assert.strictEqual(C.parseNum('1.073,63'), 1073.63);
+assert.strictEqual(C.parseNum('9.999'), 9999);
+assert.strictEqual(C.parseNum('-'), null);
+
+// 10.000 TL -> 9.999 kademesi (tam eşleşme). Colendi tablodaki 9,15 TL ile aynı çıkmalı.
+let r = C.computeAll(10000, s1, null);
+const col = r.ranked.find(x => x.banka === 'ColendiBank');
+assert(Math.abs(col.daily - 9.15) < 0.02, 'Colendi 10k günlük: ' + col.daily);
+const akt = r.ranked.find(x => x.banka === 'Aktif Bank');
+assert(Math.abs(akt.daily - 8.85) < 0.02, 'Aktif 10k günlük: ' + akt.daily);   // bono, %15 stopaj
+assert.strictEqual(akt.netRatio, 0.85);
+assert.strictEqual(r.unavailable.map(x => x.banka)[0], 'Akbank');             // 9.999'da "-"
+assert.strictEqual(C.sortItems(r.ranked, 'daily')[0].banka, 'ColendiBank');
+
+// 25.000 -> 24.999 kademesi: Akbank 19,32
+r = C.computeAll(25000, s1, null);
+const akb = r.ranked.find(x => x.banka === 'Akbank');
+assert(Math.abs(akb.daily - 19.32) < 0.02, 'Akbank 25k: ' + akb.daily);
+assert.strictEqual(akb.netRatio, 0.825);
+
+// 37.500 -> enterpolasyon (iki kademe arası)
+r = C.computeAll(37500, s1, null);
+assert.strictEqual(r.ranked.find(x => x.banka === 'Akbank').gross.mode, 'interp');
+
+// Aktif Bank 3,5M'de limit dışı ("" boş) -> yaklaşık olarak kullanılmamalı
+r = C.computeAll(3500000, s1, null);
+assert(r.unavailable.some(x => x.banka === 'Aktif Bank'));
+
+// 2. sayfa: aynı düzende, farklı etiketler
+const csv2 = [
+  '"Anapara (TL)","Banka/Firma\nHesap\nHoş Geldin Faizi Süresi","Akbank\nSerbest Plus\n(sınırsız)","Aktif Bank\nN Kolay Bono\n(sınırsız)","ColendiBank\nKazandıran Hesap\n(sınırsız)"',
+  '"9.999","Brüt Faiz Oranı (%)","-","38,00","40,50"',
+  '"","Pasif Bakiye (TL)","-","0","0"',
+  '"24.999","Brüt Faiz Oranı (%)","34,20","38,00","40,50"',
+  '"","Pasif Bakiye (TL)","0","0","0"'
+].join('\n');
+const s2 = C.buildSheet(C.parseCSV(csv2));
+r = C.computeAll(25000, s1, s2);
+assert(r.hasPasif);
+const c2 = r.ranked.find(x => x.banka === 'ColendiBank');
+assert.strictEqual(c2.pasif.v, 40.5);
+assert(c2.extras.length >= 1);
+
+// Sıralama: pasif bakiyeye göre
+assert.strictEqual(C.sortItems(r.ranked, 'pasif')[0].banka, 'ColendiBank');
+
+console.log('Tüm testler geçti');
