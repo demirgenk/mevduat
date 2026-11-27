@@ -81,3 +81,24 @@ dialog input{width:100%;margin-top:4px;padding:10px;border:1px solid var(--line)
 .hg{font-size:12px;color:var(--mute);margin-top:1px}
 .daysrow .hint{font-size:11px;color:var(--mute);flex:1 1 150px}
 #infl{width:96px;font-size:22px;font-weight:700;border:0;border-bottom:2px solid var(--brand);background:transparent;color:var(--ink);padding:4px 0;outline:none}
+
+/* v1 — sürüm etiketi ve kompakt kartlar */
+.ver{font-size:11px;font-weight:600;background:var(--chip);color:var(--mute);border-radius:6px;padding:2px 6px;margin-left:4px;vertical-align:middle}
+.list{gap:8px}
+.item{padding:9px 11px;gap:0 9px;grid-template-columns:28px 1fr auto;border-radius:14px}
+.rank{width:26px;height:26px;font-size:13px}
+.name{font-size:15px}
+.gain b{font-size:18px}
+.sub{font-size:11.5px;line-height:1.25}
+.hg{font-size:11.5px;margin-top:0}
+.pills{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.pills .rate{padding:4px 8px;border-radius:8px;min-width:0}
+.pills .rate .l{display:block;font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pills .rate b{font-size:14px}
+.pills .rate .pb{display:inline;font-size:10.5px;margin-left:5px;color:var(--mute)}
+.stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.stats>div{min-width:0}
+.stats .l{display:block;font-size:10px;color:var(--mute);white-space:nowrap}
+.stats b{font-size:12.5px;white-space:nowrap}
+.stats .best{color:var(--gold)}
+.stats .behind{color:var(--mute)}
